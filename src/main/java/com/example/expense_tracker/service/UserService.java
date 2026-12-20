@@ -9,17 +9,16 @@ import com.example.expense_tracker.dto.response.UserResponse;
 public interface UserService {
 
     UserResponse getCurrentUser();
+
     SettingsResponse getSettings();
 
-    SettingsResponse updateSettings(
-            SettingsRequest request
-    );
-    UserResponse updateProfile(
-            UpdateProfileRequest request
-    );
+    SettingsResponse updateSettings(SettingsRequest request);
 
-    void changePassword(
-            ChangePasswordRequest request
-    );
+    UserResponse updateProfile(UpdateProfileRequest request);
 
+    void changePassword(ChangePasswordRequest request);
+
+    void verifyPassword(String password);
+
+    void deleteAccount(String password);
 }

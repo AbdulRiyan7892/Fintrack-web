@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Mail, Lock } from "lucide-react";
 import toast from "react-hot-toast";
 import { loginUser } from "../../api/authApi";
-import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
 import AuthLayout from "../../components/auth/AuthLayout";
 import Card from "../../components/ui/Card";
@@ -16,111 +16,88 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const handleLogin = async (e) => {
+    e.preventDefault();
+    if (!email.trim() || !password) {
+      toast.error("Please enter your email and password.");
+      return;
+    }
 
-      e.preventDefault();
+    setLoading(true);
+    try {
+      const response = await loginUser({
+        email: email.trim().toLowerCase(),
+        password,
+      });
 
-      setLoading(true);
-
-      try {
-
-          const response = await loginUser({
-              email,
-              password,
-          });
-
-          console.log(response.data);
-
-          // Save JWT
-          localStorage.setItem("token", response.data.token);
-
-          toast.success(response.data.message);
-
-          navigate("/dashboard");
-
-      } catch (error) {
-
-          toast.error(
-              error.response?.data?.message || "Login Failed"
-          );
-
-      } finally {
-
-          setLoading(false);
-
-      }
-
+      login(response.data.token);
+      toast.success(response.data.message || "Welcome back!");
+      navigate("/dashboard", { replace: true });
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Invalid email or password."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <AuthLayout>
-
-      <Card>
-
-        <div className="mb-8">
-
-          <h2 className="text-4xl font-bold text-slate-800">
-            Welcome Back
+      <Card className="p-7 sm:p-8">
+        <div className="mb-6">
+          <h2 className="text-xl font-semibold tracking-tight text-[var(--text)]">
+            Sign in to FinTrack
           </h2>
-
-          <p className="mt-2 text-slate-500">
-            Login to continue to your account
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            Enter your credentials to access your dashboard.
           </p>
-
         </div>
 
-        <form
-          onSubmit={handleLogin}
-          className="space-y-6"
-        >
-
+        <form onSubmit={handleLogin} className="space-y-4">
           <Input
-            icon={<Mail size={20} />}
+            id="login-email"
+            label="Email address"
+            icon={<Mail size={16} />}
             type="email"
-            placeholder="Email Address"
+            placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+            required
           />
 
           <Input
-            icon={<Lock size={20} />}
+            id="login-password"
+            label="Password"
+            icon={<Lock size={16} />}
             type={showPassword ? "text" : "password"}
-            placeholder="Password"
+            placeholder="Enter your password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             showPassword={showPassword}
-            togglePassword={() =>
-              setShowPassword(!showPassword)
-            }
+            togglePassword={() => setShowPassword((prev) => !prev)}
+            autoComplete="current-password"
+            required
           />
 
-          <Button
-            type="submit"
-            loading={loading}
-          >
-            Login
+          <Button type="submit" loading={loading} className="mt-2 w-full" size="lg">
+            {loading ? "Signing in..." : "Sign in"}
           </Button>
-
         </form>
 
-        <div className="mt-8 text-center">
-
-          <span className="text-slate-500">
-            Don't have an account?
-          </span>
-
+        <div className="mt-6 border-t border-[var(--border)] pt-5 text-center text-sm text-[var(--text-secondary)]">
+          Don&apos;t have an account?{" "}
           <Link
             to="/register"
-            className="ml-2 font-semibold text-blue-600 hover:text-blue-700"
+            className="font-medium text-[var(--accent)] hover:underline"
           >
-            Register
+            Create account
           </Link>
-
         </div>
-
       </Card>
-
     </AuthLayout>
   );
 }

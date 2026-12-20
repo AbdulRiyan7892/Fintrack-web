@@ -1,55 +1,21 @@
 import { LogOut } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import Card from "../ui/Card";
+import Button from "../ui/Button";
 
-function LogoutCard(){
-
-const navigate=useNavigate();
-
-const logout=()=>{
-
-localStorage.removeItem("token");
-
-navigate("/login");
-
-};
-
-return(
-
-<div className="rounded-xl border border-red-200 bg-red-50 p-6">
-
-<h2 className="text-lg font-semibold text-red-700">
-
-Logout
-
-</h2>
-
-<p className="mt-2 text-sm text-red-600">
-
-You will need to sign in again to access your account.
-
-</p>
-
-<button
-
-onClick={logout}
-
-className="mt-5 flex items-center rounded-lg bg-red-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-red-700"
-
->
-
-<LogOut
-size={18}
-className="mr-2"
-/>
-
-Logout
-
-</button>
-
-</div>
-
-)
-
+function LogoutCard({ onLogout }) {
+  return (
+    <Card className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h2 className="text-sm font-semibold text-[var(--text)]">Session</h2>
+        <p className="text-xs text-[var(--text-muted)]">
+          Sign out from this browser session.
+        </p>
+      </div>
+      <Button variant="secondary" onClick={onLogout}>
+        <LogOut size={15} /> Sign Out
+      </Button>
+    </Card>
+  );
 }
 
 export default LogoutCard;

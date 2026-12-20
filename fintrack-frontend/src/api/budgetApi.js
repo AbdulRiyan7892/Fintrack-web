@@ -1,13 +1,14 @@
 import api from "./axios";
 
-export const getBudgets = () =>
-    api.get("/budgets");
+export const getBudgets = (month, year) => {
+  if (month && year) {
+    return api.get(`/budgets?month=${month}&year=${year}`);
+  }
+  return api.get("/budgets");
+};
 
-export const createBudget = (data) =>
-    api.post("/budgets", data);
+export const createBudget = (data) => api.post("/budgets", data);
 
-export const updateBudget = (id, data) =>
-    api.put(`/budgets/${id}`, data);
+export const updateBudget = (id, data) => api.put(`/budgets/${id}`, data);
 
-export const deleteBudget = (id) =>
-    api.delete(`/budgets/${id}`);
+export const deleteBudget = (id) => api.delete(`/budgets/${id}`);

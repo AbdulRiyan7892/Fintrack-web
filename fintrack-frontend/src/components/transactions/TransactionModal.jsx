@@ -1,254 +1,299 @@
 import { useEffect, useState } from "react";
+import { X } from "lucide-react";
 import toast from "react-hot-toast";
+import Button from "../ui/Button";
+import { createTransaction, updateTransaction } from "../../api/transactionApi";
+import { ALL_CATEGORIES, PAYMENT_METHODS, humanizeLabel } from "../../utils/formatters";
 
-import {
-  createTransaction,
-  updateTransaction,
-} from "../../api/transactionApi";
+function getTodayIso() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
 
 function TransactionModal({
   open,
   onClose,
   transaction,
   onSuccess,
+  defaultType = "EXPENSE",
 }) {
-  const emptyForm = {
+  const [form, setForm] = useState({
     title: "",
     amount: "",
     category: "FOOD",
-    paymentMethod: "CASH",
-    type: "EXPENSE",
-    transactionDate: "",
+    paymentMethod: "UPI",
+    type: defaultType,
+    transactionDate: getTodayIso(),
     description: "",
-  };
-
-  const [form, setForm] = useState(emptyForm);
+  });
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
+    if (!open) return;
+
     if (transaction) {
       setForm({
         title: transaction.title || "",
-        amount: transaction.amount || "",
+        amount: transaction.amount ?? "",
         category: transaction.category || "FOOD",
-        paymentMethod:
-          transaction.paymentMethod || "CASH",
+        paymentMethod: transaction.paymentMethod || "UPI",
         type: transaction.type || "EXPENSE",
-        transactionDate:
-          transaction.transactionDate || "",
-        description:
-          transaction.description || "",
+        transactionDate: (transaction.transactionDate || getTodayIso()).split("T")[0],
+        description: transaction.description || "",
       });
     } else {
-      setForm(emptyForm);
+      setForm({
+        title: "",
+        amount: "",
+        category: defaultType === "INCOME" ? "SALARY" : "FOOD",
+        paymentMethod: "UPI",
+        type: defaultType,
+        transactionDate: getTodayIso(),
+        description: "",
+      });
     }
-  }, [transaction]);
+  }, [open, transaction, defaultType]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape" && !saving) onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, saving, onClose]);
+
+  if (!open) return null;
 
   const handleChange = (e) => {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    });
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!form.title.trim()) {
+      toast.error("Please enter a title.");
+      return;
+    }
+    if (!form.amount || Number(form.amount) <= 0) {
+      toast.error("Amount must be greater than zero.");
+      return;
+    }
+
+    const payload = {
+      title: form.title.trim(),
+      amount: Number(form.amount),
+      category: form.category,
+      paymentMethod: form.paymentMethod,
+      type: form.type,
+      transactionDate: form.transactionDate,
+      description: form.description.trim(),
+    };
 
     try {
+      setSaving(true);
       if (transaction) {
-        await updateTransaction(transaction.id, form);
-        toast.success("Transaction Updated");
+        await updateTransaction(transaction.id, payload);
+        toast.success("Transaction updated");
       } else {
-        await createTransaction(form);
-        toast.success("Transaction Added");
+        await createTransaction(payload);
+        toast.success("Transaction added");
       }
-
       onSuccess();
-    } catch (err) {
-      console.error(err);
-      toast.error("Operation Failed");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to save transaction");
+    } finally {
+      setSaving(false);
     }
   };
 
-  if (!open) return null;
-
   return (
-    <div className="fixed inset-0 z-[9999] bg-black/50">
-
-      <div className="flex h-screen items-center justify-center p-3 sm:p-5">
-
-        <div className="flex h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-
-          {/* Header */}
-
-          <div className="flex items-center justify-between border-b px-6 py-5">
-
-            <h2 className="text-2xl font-semibold text-slate-800">
-              {transaction
-                ? "Edit Transaction"
-                : "Add Transaction"}
-            </h2>
-
-            <button
-              onClick={onClose}
-              className="text-2xl text-slate-400 hover:text-red-500"
-            >
-              ×
-            </button>
-
-          </div>
-
-          {/* Scrollable Form */}
-
-          <form
-            onSubmit={handleSubmit}
-            className="flex-1 overflow-y-auto px-6 py-6"
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !saving) onClose();
+      }}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tx-modal-title"
+    >
+      <div className="w-full max-w-lg overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)] shadow-xl">
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-4">
+          <h2 id="tx-modal-title" className="text-base font-semibold text-[var(--text)]">
+            {transaction ? "Edit Transaction" : "Add Transaction"}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={saving}
+            aria-label="Close modal"
+            className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]"
           >
-
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-
-              <div>
-                <label className="mb-2 block text-sm font-medium">
-                  Title
-                </label>
-
-                <input
-                  name="title"
-                  value={form.title}
-                  onChange={handleChange}
-                  placeholder="Salary / Grocery"
-                  className="h-11 w-full rounded-lg border border-gray-300 px-4"
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium">
-                  Amount
-                </label>
-
-                <input
-                  type="number"
-                  name="amount"
-                  value={form.amount}
-                  onChange={handleChange}
-                  className="h-11 w-full rounded-lg border border-gray-300 px-4"
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium">
-                  Category
-                </label>
-
-                <select
-                  name="category"
-                  value={form.category}
-                  onChange={handleChange}
-                  className="h-11 w-full rounded-lg border border-gray-300 px-4"
-                >
-                  <option>FOOD</option>
-                  <option>TRAVEL</option>
-                  <option>SHOPPING</option>
-                  <option>FUEL</option>
-                  <option>SALARY</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium">
-                  Payment Method
-                </label>
-
-                <select
-                  name="paymentMethod"
-                  value={form.paymentMethod}
-                  onChange={handleChange}
-                  className="h-11 w-full rounded-lg border border-gray-300 px-4"
-                >
-                  <option>CASH</option>
-                  <option>UPI</option>
-                  <option>CREDIT_CARD</option>
-                  <option>DEBIT_CARD</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium">
-                  Transaction Type
-                </label>
-
-                <select
-                  name="type"
-                  value={form.type}
-                  onChange={handleChange}
-                  className="h-11 w-full rounded-lg border border-gray-300 px-4"
-                >
-                  <option>INCOME</option>
-                  <option>EXPENSE</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium">
-                  Date
-                </label>
-
-                <input
-                  type="date"
-                  name="transactionDate"
-                  value={form.transactionDate}
-                  onChange={handleChange}
-                  className="h-11 w-full rounded-lg border border-gray-300 px-4"
-                />
-              </div>
-
-              <div className="lg:col-span-2">
-
-                <label className="mb-2 block text-sm font-medium">
-                  Description
-                </label>
-
-                <textarea
-                  rows={5}
-                  name="description"
-                  value={form.description}
-                  onChange={handleChange}
-                  className="w-full rounded-lg border border-gray-300 p-4"
-                />
-
-              </div>
-
-            </div>
-
-          </form>
-
-          {/* Footer */}
-
-         <div className="flex justify-end gap-4 border-t bg-gray-50 px-6 py-5">
-
-           <button
-             type="button"
-             onClick={onClose}
-             className="h-12 min-w-[140px] rounded-lg border border-gray-300 bg-white px-8 text-base font-semibold text-slate-700 transition-all duration-200 hover:bg-gray-100"
-           >
-             Cancel
-           </button>
-
-           <button
-             type="submit"
-             onClick={handleSubmit}
-             className="h-12 min-w-[180px] rounded-lg bg-blue-600 px-8 text-base font-semibold text-white transition-all duration-200 hover:bg-blue-700"
-           >
-             {transaction
-               ? "Update Transaction"
-               : "Save Transaction"}
-           </button>
-
-         </div>
-
+            <X size={18} />
+          </button>
         </div>
 
-      </div>
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="space-y-4 p-5">
+          {/* Segmented Type Toggle */}
+          <div className="grid grid-cols-2 gap-2 rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] p-1">
+            {["EXPENSE", "INCOME"].map((typeVal) => {
+              const active = form.type === typeVal;
+              return (
+                <button
+                  key={typeVal}
+                  type="button"
+                  onClick={() => setForm((prev) => ({ ...prev, type: typeVal }))}
+                  className={`h-8 rounded text-xs font-semibold transition-colors ${
+                    active
+                      ? typeVal === "INCOME"
+                        ? "bg-[var(--positive)] text-white"
+                        : "bg-[var(--negative)] text-white"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text)]"
+                  }`}
+                >
+                  {typeVal === "INCOME" ? "Income" : "Expense"}
+                </button>
+              );
+            })}
+          </div>
 
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="tx-title"
+                className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
+              >
+                Title
+              </label>
+              <input
+                id="tx-title"
+                name="title"
+                value={form.title}
+                onChange={handleChange}
+                placeholder="e.g., Monthly Salary, Grocery Run"
+                required
+                className="kite-input"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="tx-amount"
+                className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
+              >
+                Amount
+              </label>
+              <input
+                id="tx-amount"
+                type="number"
+                name="amount"
+                step="0.01"
+                min="0.01"
+                value={form.amount}
+                onChange={handleChange}
+                placeholder="0.00"
+                required
+                className="kite-input num"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="tx-date"
+                className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
+              >
+                Date
+              </label>
+              <input
+                id="tx-date"
+                type="date"
+                name="transactionDate"
+                value={form.transactionDate}
+                onChange={handleChange}
+                required
+                className="kite-input"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="tx-category"
+                className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
+              >
+                Category
+              </label>
+              <select
+                id="tx-category"
+                name="category"
+                value={form.category}
+                onChange={handleChange}
+                className="kite-input"
+              >
+                {ALL_CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {humanizeLabel(cat)}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="tx-payment"
+                className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
+              >
+                Payment Method
+              </label>
+              <select
+                id="tx-payment"
+                name="paymentMethod"
+                value={form.paymentMethod}
+                onChange={handleChange}
+                className="kite-input"
+              >
+                {PAYMENT_METHODS.map((pm) => (
+                  <option key={pm} value={pm}>
+                    {humanizeLabel(pm)}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="tx-description"
+                className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
+              >
+                Notes <span className="text-[var(--text-muted)]">(optional)</span>
+              </label>
+              <textarea
+                id="tx-description"
+                name="description"
+                rows={2}
+                maxLength={500}
+                value={form.description}
+                onChange={handleChange}
+                placeholder="Add any extra details..."
+                className="kite-input h-auto py-2 resize-none"
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2.5 border-t border-[var(--border)] pt-4">
+            <Button variant="secondary" onClick={onClose} disabled={saving}>
+              Cancel
+            </Button>
+            <Button type="submit" loading={saving}>
+              {transaction ? "Update" : "Save Transaction"}
+            </Button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

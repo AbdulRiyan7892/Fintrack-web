@@ -1,0 +1,11 @@
+fintrack-frontend/
+node_modules/
+target/
+.git/
+.gitignore
+.idea/
+.github/
+package.json
+package-lock.json
+HELP.md
+*.md

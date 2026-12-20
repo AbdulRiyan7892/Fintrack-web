@@ -1,35 +1,75 @@
-:root{
+:root {
+  /* Zerodha Kite-inspired Light Theme */
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-subtle: #f4f5f7;
+  --surface-hover: #f7f8fa;
+  --border: #e6e8ec;
+  --border-strong: #cfd4dc;
 
-    --primary:#2563EB;
+  --text: #1f2933;
+  --text-secondary: #5c6672;
+  --text-muted: #8492a6;
 
-    --primary-light:#DBEAFE;
+  --brand: #ff5722;
+  --brand-hover: #e64a19;
+  --brand-soft: rgba(255, 87, 34, 0.08);
 
-    --success:#22C55E;
+  --accent: #387ed1;
+  --accent-hover: #2d6ab4;
+  --accent-soft: rgba(56, 126, 209, 0.09);
 
-    --danger:#EF4444;
+  --positive: #2e9e5b;
+  --positive-soft: #ecfdf3;
+  --negative: #df514c;
+  --negative-soft: #fef2f2;
+  --warning: #d97706;
+  --warning-soft: #fffbeb;
 
-    --warning:#F59E0B;
+  --chart-grid: #eceff2;
+  --chart-axis: #7a8594;
+  --chart-tooltip-bg: #ffffff;
+  --chart-tooltip-border: #e6e8ec;
 
-    --background:#F6F8FB;
+  --sidebar-width: 232px;
+  --sidebar-collapsed: 68px;
+  --navbar-height: 56px;
 
-    --surface:#FFFFFF;
+  color-scheme: light;
+}
 
-    --border:#E5E7EB;
+:root.dark {
+  /* Zerodha Kite-inspired Dark Theme */
+  --bg: #121417;
+  --surface: #1a1d21;
+  --surface-subtle: #22262c;
+  --surface-hover: #262b33;
+  --border: #2d333b;
+  --border-strong: #3d4550;
 
-    --text:#111827;
+  --text: #e6edf3;
+  --text-secondary: #9ba6b2;
+  --text-muted: #768390;
 
-    --text-secondary:#6B7280;
+  --brand: #ff6b3d;
+  --brand-hover: #ff5722;
+  --brand-soft: rgba(255, 107, 61, 0.14);
 
-    --shadow:0 1px 3px rgba(0,0,0,.08);
+  --accent: #4c94e8;
+  --accent-hover: #387ed1;
+  --accent-soft: rgba(76, 148, 232, 0.15);
 
-    --radius:12px;
+  --positive: #3fb96f;
+  --positive-soft: rgba(63, 185, 111, 0.14);
+  --negative: #f06560;
+  --negative-soft: rgba(240, 101, 96, 0.14);
+  --warning: #f59e0b;
+  --warning-soft: rgba(245, 158, 11, 0.14);
 
-    --button-radius:8px;
+  --chart-grid: #272c34;
+  --chart-axis: #8b949e;
+  --chart-tooltip-bg: #1f242a;
+  --chart-tooltip-border: #30363d;
 
-    --sidebar-width:240px;
-
-    --sidebar-collapsed:74px;
-
-    --navbar-height:70px;
-
+  color-scheme: dark;
 }

@@ -73,10 +73,22 @@ public class JwtService {
                 .getPayload();
     }
 
-    private SecretKey getSignInKey(){
-
-        byte[] keyBytes= Decoders.BASE64.decode(secret);
-
+    private SecretKey getSignInKey() {
+        byte[] keyBytes;
+        try {
+            keyBytes = Decoders.BASE64.decode(secret);
+            if (keyBytes.length < 32) {
+                keyBytes = java.security.MessageDigest.getInstance("SHA-256")
+                        .digest(secret.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+        } catch (Exception ex) {
+            try {
+                keyBytes = java.security.MessageDigest.getInstance("SHA-256")
+                        .digest(secret.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            } catch (java.security.NoSuchAlgorithmException e) {
+                throw new IllegalStateException("SHA-256 unavailable", e);
+            }
+        }
         return Keys.hmacShaKeyFor(keyBytes);
     }
 

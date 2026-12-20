@@ -5,35 +5,30 @@ export default function StatCard({
   value,
   subtitle,
   icon,
-  color = "text-slate-900",
+  valueClass = "text-[var(--text)]",
+  iconBg = "bg-[var(--surface-subtle)] text-[var(--text-secondary)]",
 }) {
   return (
-    <Card className="flex items-center justify-between">
+    <Card className="flex flex-col justify-between gap-3">
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+          {title}
+        </span>
+        {icon && (
+          <div className={`flex h-7 w-7 items-center justify-center rounded-md ${iconBg}`}>
+            {icon}
+          </div>
+        )}
+      </div>
 
       <div>
-
-        <p className="text-sm font-medium text-slate-500">
-          {title}
-        </p>
-
-        <h2 className={`mt-2 text-3xl font-semibold ${color}`}>
+        <div className={`num text-2xl font-semibold tracking-tight ${valueClass}`}>
           {value}
-        </h2>
-
+        </div>
         {subtitle && (
-          <p className="mt-2 text-xs text-slate-400">
-            {subtitle}
-          </p>
+          <p className="mt-1 text-xs text-[var(--text-muted)]">{subtitle}</p>
         )}
-
       </div>
-
-      <div className="text-slate-400">
-
-        {icon}
-
-      </div>
-
     </Card>
   );
 }

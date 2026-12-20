@@ -1,13 +1,7 @@
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Navigate,
-} from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
-
 import Dashboard from "./pages/dashboard/Dashboard";
 import Transactions from "./pages/transactions/Transactions";
 import Budget from "./pages/budget/Budget";
@@ -17,16 +11,18 @@ import Settings from "./pages/settings/Settings";
 
 import ProtectedRoute from "./routes/ProtectedRoute";
 import DashboardLayout from "./layout/DashboardLayout";
+import { useAuth } from "./context/AuthContext";
+
+function RootRedirect() {
+  const { isAuthenticated } = useAuth();
+  return <Navigate to={isAuthenticated ? "/dashboard" : "/login"} replace />;
+}
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Redirect */}
-        <Route
-          path="/"
-          element={<Navigate to="/login" replace />}
-        />
+        <Route path="/" element={<RootRedirect />} />
 
         {/* Public Routes */}
         <Route path="/login" element={<Login />} />
@@ -43,16 +39,13 @@ function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/transactions" element={<Transactions />} />
           <Route path="/budget" element={<Budget />} />
-          <Route path="/reports" element={<Reports />} />
           <Route path="/analytics" element={<Analytics />} />
+          <Route path="/reports" element={<Reports />} />
           <Route path="/settings" element={<Settings />} />
         </Route>
 
-        {/* 404 */}
-        <Route
-          path="*"
-          element={<Navigate to="/login" replace />}
-        />
+        {/* Fallback */}
+        <Route path="*" element={<RootRedirect />} />
       </Routes>
     </BrowserRouter>
   );

@@ -1,69 +1,50 @@
-import Card from "../ui/Card.jsx";
+import Card from "../ui/Card";
+import { useAuth } from "../../context/AuthContext";
+import { formatCurrency } from "../../utils/formatters";
 
-function SummaryCard({
-    title,
-    value,
-    color
-}){
-
-    return(
-
-<Card className="h-full">
-
-<p className="text-sm font-medium text-slate-500">
-
-{title}
-
-</p>
-
-<h2 className={`mt-2 text-2xl font-semibold ${color}`}>
-
-{value}
-
-</h2>
-
-</Card>
-
-)
-
+function SummaryCard({ title, value, valueClass }) {
+  return (
+    <Card className="py-4">
+      <p className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+        {title}
+      </p>
+      <p className={`num mt-1.5 text-2xl font-semibold tracking-tight ${valueClass}`}>
+        {value}
+      </p>
+    </Card>
+  );
 }
 
-function AnalyticsSummary({report}){
+function AnalyticsSummary({ report }) {
+  const { currency } = useAuth();
+  if (!report) return null;
 
-if(!report)return null;
-
-return(
-
-<div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-
-<SummaryCard
-title="Income"
-value={`₹${report.totalIncome}`}
-color="text-green-600"
-/>
-
-<SummaryCard
-title="Expense"
-value={`₹${report.totalExpense}`}
-color="text-red-500"
-/>
-
-<SummaryCard
-title="Savings"
-value={`₹${report.totalSavings}`}
-color="text-blue-600"
-/>
-
-<SummaryCard
-title="Budget Used"
-value={`${report.budgetUsed}%`}
-color="text-orange-500"
-/>
-
-</div>
-
-)
-
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <SummaryCard
+        title="Annual Income"
+        value={formatCurrency(report.totalIncome, currency)}
+        valueClass="text-[var(--positive)]"
+      />
+      <SummaryCard
+        title="Annual Expense"
+        value={formatCurrency(report.totalExpense, currency)}
+        valueClass="text-[var(--negative)]"
+      />
+      <SummaryCard
+        title="Annual Savings"
+        value={formatCurrency(report.totalSavings, currency)}
+        valueClass={
+          report.totalSavings >= 0 ? "text-[var(--accent)]" : "text-[var(--negative)]"
+        }
+      />
+      <SummaryCard
+        title="Expense Ratio"
+        value={`${report.budgetUsed}%`}
+        valueClass="text-[var(--brand)]"
+      />
+    </div>
+  );
 }
 
 export default AnalyticsSummary;

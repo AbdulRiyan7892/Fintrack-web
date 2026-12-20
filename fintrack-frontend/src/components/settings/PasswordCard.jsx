@@ -1,73 +1,126 @@
 import { useState } from "react";
+import toast from "react-hot-toast";
+import Card from "../ui/Card";
 import Button from "../ui/Button";
 
 function PasswordCard({ onSave }) {
+  const [form, setForm] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
+  const [saving, setSaving] = useState(false);
 
-    const [form,setForm]=useState({
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.currentPassword) {
+      toast.error("Please enter your current password.");
+      return;
+    }
+    if (form.newPassword.length < 6) {
+      toast.error("New password must be at least 6 characters.");
+      return;
+    }
+    if (form.newPassword !== form.confirmPassword) {
+      toast.error("New passwords do not match.");
+      return;
+    }
 
-        currentPassword:"",
+    try {
+      setSaving(true);
+      const ok = await onSave({
+        currentPassword: form.currentPassword,
+        newPassword: form.newPassword,
+      });
+      if (ok) {
+        setForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
 
-        newPassword:""
+  return (
+    <Card>
+      <div className="mb-4">
+        <h2 className="text-sm font-semibold text-[var(--text)]">Change Password</h2>
+        <p className="text-xs text-[var(--text-muted)]">
+          Use a strong password of at least 6 characters to keep your account safe.
+        </p>
+      </div>
 
-    });
-
-    return (
-
-        <div className="rounded-3xl bg-white p-8 shadow-lg">
-
-            <h2 className="mb-6 text-2xl font-bold">
-
-                Change Password
-
-            </h2>
-            <p className="mt-1 mb-6 text-sm text-slate-500">
-
-            Choose a strong password to keep your account secure.
-
-            </p>
-
-            <div className="space-y-5">
-
-                <input
-                    type="password"
-                    placeholder="Current Password"
-                    className="h-11 w-full rounded-lg border border-gray-300 px-4"
-                    value={form.currentPassword}
-                    onChange={(e)=>
-                        setForm({
-                            ...form,
-                            currentPassword:e.target.value
-                        })
-                    }
-                />
-
-                <input
-                    type="password"
-                    placeholder="New Password"
-                    className="h-11 w-full rounded-lg border border-gray-300 px-4"
-                    value={form.newPassword}
-                    onChange={(e)=>
-                        setForm({
-                            ...form,
-                            newPassword:e.target.value
-                        })
-                    }
-                />
-
-                <Button
-                    onClick={()=>onSave(form)}
-                >
-
-                    Update Password
-
-                </Button>
-
-            </div>
-
+      <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-3">
+        <div>
+          <label
+            htmlFor="current-password"
+            className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
+          >
+            Current Password
+          </label>
+          <input
+            id="current-password"
+            type="password"
+            placeholder="Current password"
+            className="kite-input"
+            value={form.currentPassword}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, currentPassword: e.target.value }))
+            }
+            autoComplete="current-password"
+            required
+          />
         </div>
 
-    );
+        <div>
+          <label
+            htmlFor="new-password"
+            className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
+          >
+            New Password
+          </label>
+          <input
+            id="new-password"
+            type="password"
+            placeholder="Min. 6 characters"
+            className="kite-input"
+            value={form.newPassword}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, newPassword: e.target.value }))
+            }
+            autoComplete="new-password"
+            required
+          />
+        </div>
 
+        <div>
+          <label
+            htmlFor="confirm-password"
+            className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]"
+          >
+            Confirm Password
+          </label>
+          <input
+            id="confirm-password"
+            type="password"
+            placeholder="Re-enter password"
+            className="kite-input"
+            value={form.confirmPassword}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, confirmPassword: e.target.value }))
+            }
+            autoComplete="new-password"
+            required
+          />
+        </div>
+
+        <div className="sm:col-span-3">
+          <Button type="submit" loading={saving}>
+            Update Password
+          </Button>
+        </div>
+      </form>
+    </Card>
+  );
 }
 
 export default PasswordCard;

@@ -1,246 +1,125 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 
-
+import PageHeader from "../../components/ui/PageHeader";
 import ProfileCard from "../../components/settings/ProfileCard";
-import PasswordCard from "../../components/settings/PasswordCard";
+import ThemeCard from "../../components/settings/ThemeCard";
 import EmailPreferenceCard from "../../components/settings/EmailPreferenceCard";
+import PasswordCard from "../../components/settings/PasswordCard";
+import DangerZoneCard from "../../components/settings/DangerZoneCard";
 import LogoutCard from "../../components/settings/LogoutCard";
-import Card from "../../components/ui/Card";
+
 import {
-    getCurrentUser,
-    updateProfile,
-    getSettings,
-    updateSettings,
-    changePassword
+  getCurrentUser,
+  updateProfile,
+  getSettings,
+  updateSettings,
+  changePassword,
 } from "../../api/userApi";
+import { useAuth } from "../../context/AuthContext";
 
 function Settings() {
-
-    const [loading, setLoading] = useState(true);
-
-    const [user, setUser] = useState(null);
-
-    const [frequency, setFrequency] = useState("NONE");
-
-    useEffect(() => {
-
-        loadSettings();
-
-    }, []);
-
-    const loadSettings = async () => {
-
-        try {
-
-            const userResponse =
-                await getCurrentUser();
-
-            const settingsResponse =
-                await getSettings();
-
-            setUser(userResponse.data.data);
-
-            setFrequency(
-
-                settingsResponse
-                    .data
-                    .data
-                    .emailFrequency || "NONE"
-
-            );
-
-        }
-
-        catch (error) {
-
-            console.error(error);
-
-            toast.error("Failed to load settings");
-
-        }
-
-        finally {
-
-            setLoading(false);
-
-        }
-
-    };
-
-    const handleProfileSave = async (data) => {
-
-        try {
-
-            const response =
-                await updateProfile(data);
-
-            setUser(response.data.data);
-
-            toast.success(
-                response.data.message
-            );
-
-        }
-
-        catch (error) {
-
-            toast.error(
-
-                error.response?.data?.message ||
-
-                "Profile update failed"
-
-            );
-
-        }
-
-    };
-
-    const handlePasswordChange = async (data) => {
-
-        try {
-
-            const response =
-                await changePassword(data);
-
-            toast.success(
-                response.data.message
-            );
-
-        }
-
-        catch (error) {
-
-            toast.error(
-
-                error.response?.data?.message ||
-
-                "Password update failed"
-
-            );
-
-        }
-
-    };
-
-    const handleSettingsSave = async () => {
-
-        try {
-
-            const response =
-                await updateSettings({
-
-                    emailFrequency: frequency
-
-                });
-
-            toast.success(
-                response.data.message
-            );
-
-        }
-
-        catch (error) {
-
-            toast.error(
-
-                error.response?.data?.message ||
-
-                "Settings update failed"
-
-            );
-
-        }
-
-    };
-
-    if (loading) {
-
-        return (
-
-
-
-                <div className="flex h-[70vh] items-center justify-center">
-
-                    <h1 className="text-2xl font-semibold">
-
-                       <div className="space-y-6">
-
-                           <div className="h-10 w-56 animate-pulse rounded bg-gray-200"/>
-
-                           <div className="grid gap-6">
-
-                               {[1,2,3].map(i=>(
-                                   <div
-                                       key={i}
-                                       className="h-52 animate-pulse rounded-xl bg-gray-200"
-                                   />
-                               ))}
-
-                           </div>
-
-                       </div>
-
-                    </h1>
-
-                </div>
-
-
-
-        );
-
+  const navigate = useNavigate();
+  const { setUser: setGlobalUser, logout } = useAuth();
+
+  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(null);
+  const [frequency, setFrequency] = useState("NONE");
+
+  const loadSettings = useCallback(async () => {
+    try {
+      setLoading(true);
+      const [userRes, settingsRes] = await Promise.all([
+        getCurrentUser(),
+        getSettings(),
+      ]);
+      const fetchedUser = userRes.data?.data ?? null;
+      setUser(fetchedUser);
+      setGlobalUser(fetchedUser);
+      setFrequency(settingsRes.data?.data?.emailFrequency || "NONE");
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to load settings");
+    } finally {
+      setLoading(false);
     }
-return (
+  }, [setGlobalUser]);
 
-<div className="space-y-7">
+  useEffect(() => {
+    loadSettings();
+  }, [loadSettings]);
 
-<div>
+  const handleProfileSave = async (data) => {
+    try {
+      const response = await updateProfile(data);
+      const updated = response.data?.data;
+      setUser(updated);
+      setGlobalUser(updated);
+      toast.success(response.data?.message || "Profile updated");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Profile update failed");
+    }
+  };
 
-<p className="text-sm font-medium text-blue-600">
+  const handlePasswordChange = async (data) => {
+    try {
+      const response = await changePassword(data);
+      toast.success(response.data?.message || "Password updated");
+      return true;
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Password update failed");
+      return false;
+    }
+  };
 
-Settings
+  const handleSettingsSave = async () => {
+    try {
+      const response = await updateSettings({ emailFrequency: frequency });
+      toast.success(response.data?.message || "Preferences saved");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Settings update failed");
+    }
+  };
 
-</p>
+  const handleLogout = () => {
+    logout();
+    toast.success("Signed out");
+    navigate("/login", { replace: true });
+  };
 
-<h1 className="mt-1 text-3xl font-semibold text-slate-900">
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title="Settings"
+        subtitle="Manage your profile, appearance, email reports, and account security."
+      />
 
-Account Settings
-
-</h1>
-
-<p className="mt-2 text-sm text-slate-500">
-
-Manage your profile, password and application preferences.
-
-</p>
-
-</div>
-
-<div className="grid gap-6">
-
-<ProfileCard
-user={user}
-onSave={handleProfileSave}
-/>
-
-<EmailPreferenceCard
-frequency={frequency}
-setFrequency={setFrequency}
-onSave={handleSettingsSave}
-/>
-
-<PasswordCard
-onSave={handlePasswordChange}
-/>
-
-<LogoutCard/>
-
-</div>
-
-</div>
-
-);
+      {loading ? (
+        <div className="space-y-4">
+          {[1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="h-36 animate-pulse rounded-lg border border-[var(--border)] bg-[var(--surface)]"
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <ProfileCard user={user} onSave={handleProfileSave} />
+          <ThemeCard />
+          <EmailPreferenceCard
+            frequency={frequency}
+            setFrequency={setFrequency}
+            onSave={handleSettingsSave}
+          />
+          <PasswordCard onSave={handlePasswordChange} />
+          <DangerZoneCard />
+          <LogoutCard onLogout={handleLogout} />
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default Settings;

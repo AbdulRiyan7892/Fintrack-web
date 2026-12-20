@@ -1,178 +1,105 @@
 import { Pencil, Trash2 } from "lucide-react";
-import Card from "../ui/Card";
+import { useAuth } from "../../context/AuthContext";
+import { formatCurrency, formatDate, humanizeLabel } from "../../utils/formatters";
 
-function TransactionTable({
-  transactions,
-  onEdit,
-  onDelete,
-}) {
-  if (transactions.length === 0) {
-    return (
-      <Card className="py-16 text-center">
-        <h2 className="text-lg font-medium text-slate-500">
-          No transactions available
-        </h2>
-
-        <p className="mt-2 text-sm text-slate-400">
-          Start by adding your first transaction.
-        </p>
-      </Card>
-    );
-  }
+function TransactionTable({ transactions, onEdit, onDelete }) {
+  const { currency } = useAuth();
 
   return (
-    <Card className="overflow-hidden p-0">
-
-      <table className="min-w-full">
-
-        <thead className="border-b bg-slate-50">
-
-          <tr className="text-xs uppercase tracking-wide text-slate-500">
-
-            <th className="px-6 py-4 text-left font-semibold">
-              Date
-            </th>
-
-            <th className="px-6 py-4 text-left font-semibold">
-              Transaction
-            </th>
-
-            <th className="px-6 py-4 text-left font-semibold">
-              Category
-            </th>
-
-            <th className="px-6 py-4 text-left font-semibold">
-              Amount
-            </th>
-
-            <th className="px-6 py-4 text-left font-semibold">
-              Payment
-            </th>
-
-            <th className="px-6 py-4 text-left font-semibold">
-              Type
-            </th>
-
-            <th className="px-6 py-4 text-center font-semibold">
-              Action
-            </th>
-
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[680px] text-left text-sm">
+        <thead>
+          <tr className="border-b border-[var(--border)] bg-[var(--surface-subtle)] text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            <th className="px-5 py-3">Date</th>
+            <th className="px-5 py-3">Transaction</th>
+            <th className="px-5 py-3">Category</th>
+            <th className="px-5 py-3">Payment</th>
+            <th className="px-5 py-3">Type</th>
+            <th className="px-5 py-3 text-right">Amount</th>
+            <th className="px-5 py-3 text-center">Actions</th>
           </tr>
-
         </thead>
 
-        <tbody>
-
-          {transactions.map((transaction) => (
-
-            <tr
-              key={transaction.id}
-              className="border-b border-gray-100 transition hover:bg-blue-50"
-            >
-
-              <td className="px-6 py-5 text-sm text-slate-600">
-
-                {transaction.transactionDate}
-
-              </td>
-
-              <td className="px-6 py-5">
-
-                <div>
-
-                  <p className="font-medium text-slate-800">
-
-                    {transaction.title}
-
-                  </p>
-
-                </div>
-
-              </td>
-
-              <td className="px-6 py-5">
-
-                <span className="rounded-md bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
-
-                  {transaction.category}
-
-                </span>
-
-              </td>
-
-              <td
-                className={`px-6 py-5 text-sm font-semibold ${
-                  transaction.type === "INCOME"
-                    ? "text-green-600"
-                    : "text-red-500"
-                }`}
+        <tbody className="divide-y divide-[var(--border)]">
+          {transactions.map((tx) => {
+            const isIncome = tx.type === "INCOME";
+            return (
+              <tr
+                key={tx.id}
+                className="transition-colors hover:bg-[var(--surface-hover)]"
               >
+                <td className="whitespace-nowrap px-5 py-3 text-xs text-[var(--text-secondary)]">
+                  {formatDate(tx.transactionDate)}
+                </td>
 
-                ₹{transaction.amount}
+                <td className="px-5 py-3">
+                  <div className="font-medium text-[var(--text)]">{tx.title}</div>
+                  {tx.description && (
+                    <div className="mt-0.5 max-w-xs truncate text-xs text-[var(--text-muted)]">
+                      {tx.description}
+                    </div>
+                  )}
+                </td>
 
-              </td>
+                <td className="px-5 py-3">
+                  <span className="inline-block rounded bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+                    {humanizeLabel(tx.category)}
+                  </span>
+                </td>
 
-              <td className="px-6 py-5">
+                <td className="whitespace-nowrap px-5 py-3 text-xs text-[var(--text-secondary)]">
+                  {humanizeLabel(tx.paymentMethod)}
+                </td>
 
-                <span className="text-sm text-slate-600">
+                <td className="px-5 py-3">
+                  <span
+                    className={`inline-block rounded px-2 py-0.5 text-[11px] font-semibold ${
+                      isIncome
+                        ? "bg-[var(--positive-soft)] text-[var(--positive)]"
+                        : "bg-[var(--negative-soft)] text-[var(--negative)]"
+                    }`}
+                  >
+                    {isIncome ? "Income" : "Expense"}
+                  </span>
+                </td>
 
-                  {transaction.paymentMethod}
-
-                </span>
-
-              </td>
-
-              <td className="px-6 py-5">
-
-                <span
-                  className={`rounded-md px-3 py-1 text-xs font-medium ${
-                    transaction.type === "INCOME"
-                      ? "bg-green-100 text-green-700"
-                      : "bg-red-100 text-red-600"
+                <td
+                  className={`num whitespace-nowrap px-5 py-3 text-right font-semibold ${
+                    isIncome ? "text-[var(--positive)]" : "text-[var(--negative)]"
                   }`}
                 >
+                  {isIncome ? "+" : "-"}
+                  {formatCurrency(tx.amount, currency)}
+                </td>
 
-                  {transaction.type}
-
-                </span>
-
-              </td>
-
-              <td className="px-6 py-5">
-
-                <div className="flex justify-center gap-2">
-
-                  <button
-                    onClick={() => onEdit(transaction)}
-                    className="rounded-md border border-gray-200 p-2 transition hover:bg-slate-100"
-                  >
-
-                    <Pencil size={16} />
-
-                  </button>
-
-                  <button
-                    onClick={() => onDelete(transaction.id)}
-                    className="rounded-md border border-gray-200 p-2 text-red-500 transition hover:bg-red-50"
-                  >
-
-                    <Trash2 size={16} />
-
-                  </button>
-
-                </div>
-
-              </td>
-
-            </tr>
-
-          ))}
-
+                <td className="px-5 py-3">
+                  <div className="flex items-center justify-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => onEdit(tx)}
+                      aria-label={`Edit ${tx.title}`}
+                      title="Edit"
+                      className="flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]"
+                    >
+                      <Pencil size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDelete(tx.id)}
+                      aria-label={`Delete ${tx.title}`}
+                      title="Delete"
+                      className="flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] text-[var(--negative)] transition-colors hover:bg-[var(--negative-soft)]"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
-
       </table>
-
-    </Card>
+    </div>
   );
 }
 

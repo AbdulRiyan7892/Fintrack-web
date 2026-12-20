@@ -7,12 +7,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.http.MediaType;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.ResponseEntity;
 
 import java.util.List;
 
@@ -25,169 +19,93 @@ public class ReportController {
 
     @GetMapping("/monthly")
     public ApiResponse<MonthlyReportResponse> monthly(
-
             @RequestParam int month,
-
-            @RequestParam int year
-
-    ){
-
-        return ApiResponse.<MonthlyReportResponse>builder()
-
-                .success(true)
-
-                .message("Monthly report generated")
-
-                .data(reportService.getMonthlyReport(month,year))
-
-                .build();
-
+            @RequestParam int year) {
+        return ApiResponse.success(
+                reportService.getMonthlyReport(month, year),
+                "Monthly report generated"
+        );
     }
+
     @GetMapping("/trend")
-    public ApiResponse<List<TrendResponse>> yearlyTrend(
-            @RequestParam int year
-    ){
-
-        return ApiResponse.<List<TrendResponse>>builder()
-                .success(true)
-                .message("Yearly trend generated successfully")
-                .data(reportService.getYearlyTrend(year))
-                .build();
-
+    public ApiResponse<List<TrendResponse>> yearlyTrend(@RequestParam int year) {
+        return ApiResponse.success(
+                reportService.getYearlyTrend(year),
+                "Yearly trend generated successfully"
+        );
     }
+
     @GetMapping("/category")
     public ApiResponse<List<CategoryReportResponse>> categoryReport(
             @RequestParam int month,
-            @RequestParam int year
-    ){
-
-        return ApiResponse.<List<CategoryReportResponse>>builder()
-                .success(true)
-                .message("Category report generated successfully")
-                .data(reportService.getCategoryReport(month, year))
-                .build();
-
+            @RequestParam int year) {
+        return ApiResponse.success(
+                reportService.getCategoryReport(month, year),
+                "Category report generated successfully"
+        );
     }
+
     @GetMapping("/payment")
     public ApiResponse<List<PaymentReportResponse>> paymentReport(
             @RequestParam int month,
-            @RequestParam int year
-    ){
-
-        return ApiResponse.<List<PaymentReportResponse>>builder()
-                .success(true)
-                .message("Payment report generated successfully")
-                .data(reportService.getPaymentReport(month, year))
-                .build();
-
+            @RequestParam int year) {
+        return ApiResponse.success(
+                reportService.getPaymentReport(month, year),
+                "Payment report generated successfully"
+        );
     }
 
     @GetMapping("/monthly/pdf")
     public ResponseEntity<byte[]> downloadPdf(
-
             @RequestParam int month,
-
-            @RequestParam int year
-
-    ){
-
-        byte[] pdf =
-                reportService.generateMonthlyPdf(
-                        month,
-                        year
-                );
-
+            @RequestParam int year) {
+        byte[] pdf = reportService.generateMonthlyPdf(month, year);
         return ResponseEntity.ok()
-
                 .header(
                         HttpHeaders.CONTENT_DISPOSITION,
-                        "attachment; filename=MonthlyReport.pdf"
+                        "attachment; filename=MonthlyReport-" + month + "-" + year + ".pdf"
                 )
-
                 .contentType(MediaType.APPLICATION_PDF)
-
                 .body(pdf);
-
     }
+
     @GetMapping("/monthly/excel")
     public ResponseEntity<byte[]> downloadExcel(
             @RequestParam int month,
-            @RequestParam int year
-    ){
-
-        byte[] excel =
-                reportService.generateMonthlyExcel(
-                        month,
-                        year
-                );
-
+            @RequestParam int year) {
+        byte[] excel = reportService.generateMonthlyExcel(month, year);
         return ResponseEntity.ok()
-
                 .header(
                         HttpHeaders.CONTENT_DISPOSITION,
-                        "attachment; filename=MonthlyReport.xlsx"
+                        "attachment; filename=MonthlyReport-" + month + "-" + year + ".xlsx"
                 )
-
-                .contentType(
-                        MediaType.parseMediaType(
-                                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                        )
-                )
-
+                .contentType(MediaType.parseMediaType(
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                ))
                 .body(excel);
-
     }
+
     @PostMapping("/monthly/email")
-    public ResponseEntity<String> sendMonthlyReport(
-
+    public ApiResponse<Void> sendMonthlyReport(
             @RequestParam int month,
-
-            @RequestParam int year
-
-    ){
-
-        reportService.emailMonthlyReport(
-                month,
-                year
-        );
-
-        return ResponseEntity.ok(
-                "Monthly report emailed successfully."
-        );
-
+            @RequestParam int year) {
+        reportService.emailMonthlyReport(month, year);
+        return ApiResponse.success(null, "Monthly report emailed successfully.");
     }
 
     @GetMapping("/category/yearly")
-    public ApiResponse<List<CategoryReportResponse>>
-    getYearlyCategory(
-            @RequestParam int year
-    ){
-
+    public ApiResponse<List<CategoryReportResponse>> getYearlyCategory(@RequestParam int year) {
         return ApiResponse.success(
-
-                reportService
-                        .getYearlyCategoryReport(year),
-
+                reportService.getYearlyCategoryReport(year),
                 "Yearly category report generated"
-
         );
-
     }
+
     @GetMapping("/payment/yearly")
-    public ApiResponse<List<PaymentReportResponse>>
-    getYearlyPayment(
-            @RequestParam int year
-    ){
-
+    public ApiResponse<List<PaymentReportResponse>> getYearlyPayment(@RequestParam int year) {
         return ApiResponse.success(
-
-                reportService
-                        .getYearlyPaymentReport(year),
-
+                reportService.getYearlyPaymentReport(year),
                 "Yearly payment report generated"
-
         );
-
     }
-
 }

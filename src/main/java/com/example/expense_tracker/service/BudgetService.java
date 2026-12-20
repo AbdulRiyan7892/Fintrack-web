@@ -9,11 +9,9 @@ public interface BudgetService {
 
     BudgetResponse createBudget(BudgetRequest request);
 
-    List<BudgetResponse> getBudgets();
+    List<BudgetResponse> getBudgets(Integer month, Integer year);
 
-    BudgetResponse updateBudget(Long id,
-                                BudgetRequest request);
+    BudgetResponse updateBudget(Long id, BudgetRequest request);
 
     void deleteBudget(Long id);
-
 }

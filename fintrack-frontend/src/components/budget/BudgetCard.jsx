@@ -1,124 +1,103 @@
 import { Pencil, Trash2 } from "lucide-react";
 import Card from "../ui/Card";
+import { useAuth } from "../../context/AuthContext";
+import { MONTHS, formatCurrency, humanizeLabel } from "../../utils/formatters";
 
 function BudgetCard({ budget, onEdit, onDelete }) {
+  const { currency } = useAuth();
+  const spent = Number(budget.spentAmount ?? 0);
+  const limit = Number(budget.budgetAmount ?? 0);
+  const rawPercent = limit > 0 ? (spent / limit) * 100 : 0;
+  const clampedPercent = Math.min(rawPercent, 100);
+  const diff = limit - spent;
 
-    const percentage = Math.min(
-        (budget.spentAmount / budget.budgetAmount) * 100,
-        100
-    );
+  const status =
+    rawPercent >= 100 ? "Exceeded" : rawPercent >= 75 ? "Warning" : "Healthy";
 
-    const progressColor =
-        percentage >= 90
-            ? "bg-red-500"
-            : percentage >= 70
-            ? "bg-yellow-500"
-            : "bg-green-500";
+  const barColor =
+    rawPercent >= 100
+      ? "bg-[var(--negative)]"
+      : rawPercent >= 75
+      ? "bg-[var(--warning)]"
+      : "bg-[var(--positive)]";
 
-    return (
+  const badgeClass =
+    rawPercent >= 100
+      ? "bg-[var(--negative-soft)] text-[var(--negative)]"
+      : rawPercent >= 75
+      ? "bg-[var(--warning-soft)] text-[var(--warning)]"
+      : "bg-[var(--positive-soft)] text-[var(--positive)]";
 
-        <Card className="h-full">
+  const monthName = MONTHS.find((m) => m.value === budget.month)?.short || budget.month;
 
-            <div className="flex items-start justify-between">
+  return (
+    <Card className="flex h-full flex-col justify-between gap-4">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 className="text-base font-semibold text-[var(--text)]">
+            {humanizeLabel(budget.category)}
+          </h2>
+          <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+            {monthName} {budget.year}
+          </p>
+        </div>
 
-                <div>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => onEdit(budget)}
+            aria-label={`Edit ${budget.category} budget`}
+            className="flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]"
+          >
+            <Pencil size={14} />
+          </button>
+          <button
+            type="button"
+            onClick={() => onDelete(budget.id)}
+            aria-label={`Delete ${budget.category} budget`}
+            className="flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] text-[var(--negative)] hover:bg-[var(--negative-soft)]"
+          >
+            <Trash2 size={14} />
+          </button>
+        </div>
+      </div>
 
-                    <h2 className="text-lg font-semibold">
+      <div>
+        <div className="mb-2 flex items-baseline justify-between text-xs">
+          <span className="text-[var(--text-secondary)]">
+            Spent{" "}
+            <strong className="num font-semibold text-[var(--text)]">
+              {formatCurrency(spent, currency)}
+            </strong>
+          </span>
+          <span className="text-[var(--text-muted)]">
+            of{" "}
+            <span className="num font-medium text-[var(--text-secondary)]">
+              {formatCurrency(limit, currency)}
+            </span>
+          </span>
+        </div>
 
-                        {budget.category}
+        <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)]">
+          <div
+            className={`h-full rounded-full transition-all duration-300 ${barColor}`}
+            style={{ width: `${clampedPercent}%` }}
+          />
+        </div>
+      </div>
 
-                    </h2>
-
-                    <p className="mt-1 text-sm text-slate-500">
-
-                        {budget.month}/{budget.year}
-
-                    </p>
-
-                </div>
-
-                <div className="flex gap-2">
-
-                    <button
-                        onClick={() => onEdit(budget)}
-                        className="rounded-md border border-gray-200 p-2 hover:bg-gray-100"
-                    >
-                        <Pencil size={16}/>
-                    </button>
-
-                    <button
-                        onClick={() => onDelete(budget.id)}
-                        className="rounded-md border border-gray-200 p-2 text-red-500 hover:bg-red-50"
-                    >
-                        <Trash2 size={16}/>
-                    </button>
-
-                </div>
-
-            </div>
-
-            <div className="mt-6">
-
-                <div className="mb-2 flex justify-between text-sm">
-
-                    <span className="text-slate-500">
-
-                        ₹{budget.spentAmount}
-
-                    </span>
-
-                    <span className="font-medium">
-
-                        ₹{budget.budgetAmount}
-
-                    </span>
-
-                </div>
-
-                <div className="h-2 rounded-full bg-gray-200">
-
-                    <div
-                        className={`h-2 rounded-full ${progressColor}`}
-                        style={{
-                            width: `${percentage}%`
-                        }}
-                    />
-
-                </div>
-
-            </div>
-
-            <div className="mt-5 flex items-center justify-between">
-
-                <span className="text-sm font-medium">
-
-                    {percentage.toFixed(0)}%
-
-                </span>
-
-                <span
-                    className={`rounded-md px-3 py-1 text-xs font-medium ${
-                        percentage >= 90
-                            ? "bg-red-100 text-red-600"
-                            : percentage >= 70
-                            ? "bg-yellow-100 text-yellow-700"
-                            : "bg-green-100 text-green-700"
-                    }`}
-                >
-
-                    {percentage >= 100
-                        ? "Exceeded"
-                        : percentage >= 70
-                        ? "Warning"
-                        : "Healthy"}
-
-                </span>
-
-            </div>
-
-        </Card>
-
-    );
+      <div className="flex items-center justify-between border-t border-[var(--border)] pt-3 text-xs">
+        <span className="num font-medium text-[var(--text-secondary)]">
+          {diff >= 0
+            ? `${formatCurrency(diff, currency)} left`
+            : `${formatCurrency(Math.abs(diff), currency)} over`}
+        </span>
+        <span className={`rounded px-2 py-0.5 text-[11px] font-semibold ${badgeClass}`}>
+          {status} · {rawPercent.toFixed(0)}%
+        </span>
+      </div>
+    </Card>
+  );
 }
 
 export default BudgetCard;

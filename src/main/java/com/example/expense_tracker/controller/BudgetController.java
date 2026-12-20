@@ -17,29 +17,26 @@ public class BudgetController {
     private final BudgetService budgetService;
 
     @PostMapping
-    public BudgetResponse createBudget(
-            @Valid @RequestBody BudgetRequest request) {
-
+    public BudgetResponse createBudget(@Valid @RequestBody BudgetRequest request) {
         return budgetService.createBudget(request);
     }
 
     @GetMapping
-    public List<BudgetResponse> getBudgets() {
-
-        return budgetService.getBudgets();
+    public List<BudgetResponse> getBudgets(
+            @RequestParam(required = false) Integer month,
+            @RequestParam(required = false) Integer year) {
+        return budgetService.getBudgets(month, year);
     }
 
     @PutMapping("/{id}")
     public BudgetResponse updateBudget(
             @PathVariable Long id,
             @Valid @RequestBody BudgetRequest request) {
-
         return budgetService.updateBudget(id, request);
     }
 
     @DeleteMapping("/{id}")
     public void deleteBudget(@PathVariable Long id) {
-
         budgetService.deleteBudget(id);
     }
 }
